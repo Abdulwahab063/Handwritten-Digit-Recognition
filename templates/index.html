@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f7ff">
+    <title>Handwritten Digit Recognition | Neural Studio</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --page-bg: #f5f7ff;
+            --surface: rgba(255, 255, 255, 0.78);
+            --surface-solid: #ffffff;
+            --surface-muted: #f5f6fc;
+            --text: #19213b;
+            --text-muted: #747d98;
+            --border: rgba(102, 117, 165, 0.16);
+            --accent: #6258e8;
+            --accent-strong: #5146d8;
+            --accent-soft: rgba(98, 88, 232, 0.1);
+            --cyan: #38bdf8;
+            --success: #168963;
+            --danger: #cf4560;
+            --shadow: 0 24px 70px rgba(48, 57, 111, 0.11);
+            --small-shadow: 0 10px 28px rgba(48, 57, 111, 0.08);
+        }
+
+        html[data-theme="dark"] {
+            color-scheme: dark;
+            --page-bg: #101323;
+            --surface: rgba(27, 31, 53, 0.82);
+            --surface-solid: #1b2038;
+            --surface-muted: #232943;
+            --text: #f1f3ff;
+            --text-muted: #a4abc5;
+            --border: rgba(177, 185, 231, 0.14);
+            --accent: #968cff;
+            --accent-strong: #8175f5;
+            --accent-soft: rgba(150, 140, 255, 0.13);
+            --cyan: #5bc9f6;
+            --success: #54d6a5;
+            --danger: #ff8298;
+            --shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+            --small-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+            padding: 28px 22px;
+            overflow-x: hidden;
+            background:
+                radial-gradient(ellipse at 12% 8%, rgba(116, 105, 255, 0.13), transparent 34%),
+                radial-gradient(ellipse at 90% 80%, rgba(55, 190, 245, 0.12), transparent 32%),
+                var(--page-bg);
+            color: var(--text);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            transition: background-color 220ms ease, color 220ms ease;
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        button {
+            color: inherit;
+        }
+
+        button:focus-visible,
+        .drop-zone:focus-visible {
+            outline: 3px solid var(--cyan);
+            outline-offset: 4px;
+        }
+
+        .app-shell {
+            width: min(100%, 1120px);
+            margin: 0 auto;
+        }
+
+        .topbar,
+        .brand,
+        .topbar-actions,
+        .hero,
+        .panel-heading,
+        .drop-content,
+        .preview-row,
+        .file-meta,
+        .panel-actions,
+        .result-heading,
+        .confidence-label,
+        .footer {
+            display: flex;
+            align-items: center;
+        }
+
+        .topbar {
+            justify-content: space-between;
+            margin-bottom: 58px;
+        }
+
+        .brand {
+            gap: 11px;
+            color: var(--text);
+            font-size: 15px;
+            font-weight: 750;
+            letter-spacing: -0.035em;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 39px;
+            height: 39px;
+            place-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            border-radius: 13px;
+            background: linear-gradient(145deg, #8276ff, #4d86f5);
+            box-shadow: 0 8px 18px rgba(98, 88, 232, 0.26);
+            color: #fff;
+        }
+
+        .topbar-actions {
+            gap: 10px;
+        }
+
+        .icon-button,
+        .reset-button {
+            display: inline-flex;
+            min-height: 42px;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            background: var(--surface);
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: border-color 180ms ease, color 180ms ease, transform 180ms ease, background 180ms ease;
+        }
+
+        .icon-button {
+            width: 42px;
+            padding: 0;
+        }
+
+        .reset-button {
+            padding: 0 14px;
+            font-size: 13px;
+            font-weight: 650;
+        }
+
+        .icon-button:hover,
+        .reset-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .hero {
+            justify-content: space-between;
+            gap: 26px;
+            margin-bottom: 32px;
+        }
+
+        .hero-copy {
+            max-width: 700px;
+        }
+
+        .ai-badge,
+        .panel-eyebrow,
+        .result-state {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: var(--surface);
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 750;
+            letter-spacing: 0.11em;
+            text-transform: uppercase;
+        }
+
+        .ai-badge {
+            margin-bottom: 16px;
+            padding: 8px 12px;
+        }
+
+        .badge-dot,
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            flex: 0 0 auto;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        h1,
+        h2,
+        p {
+            margin-top: 0;
+        }
+
+        h1 {
+            margin-bottom: 12px;
+            font-size: clamp(32px, 5vw, 52px);
+            font-weight: 760;
+            letter-spacing: -0.06em;
+            line-height: 1.08;
+        }
+
+        .gradient-text {
+            background: linear-gradient(100deg, #6558e9 8%, #428de9 94%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        html[data-theme="dark"] .gradient-text {
+            background-image: linear-gradient(100deg, #a59aff 8%, #69caf5 94%);
+        }
+
+        .hero-subtitle {
+            max-width: 610px;
+            margin-bottom: 0;
+            color: var(--text-muted);
+            font-size: 16px;
+            line-height: 1.7;
+        }
+
+        .hero-chip {
+            display: flex;
+            flex: 0 0 auto;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: var(--surface);
+            box-shadow: var(--small-shadow);
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 650;
+        }
+
+        .hero-chip svg {
+            color: var(--accent);
+        }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 1.08fr) minmax(320px, 0.92fr);
+            gap: 20px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.72);
+            border-radius: 28px;
+            background: var(--surface);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+        }
+
+        html[data-theme="dark"] .workspace {
+            border-color: var(--border);
+        }
+
+        .panel {
+            min-width: 0;
+            padding: 25px;
+            border: 1px solid var(--border);
+            border-radius: 21px;
+            background: var(--surface-solid);
+        }
+
+        .panel-heading {
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .panel-heading-copy {
+            min-width: 0;
+        }
+
+        .panel-eyebrow {
+            margin-bottom: 9px;
+            padding: 6px 9px;
+            background: var(--accent-soft);
+            border: 0;
+            font-size: 9px;
+        }
+
+        .panel-title {
+            margin-bottom: 5px;
+            font-size: 18px;
+            font-weight: 720;
+            letter-spacing: -0.035em;
+        }
+
+        .panel-description {
+            margin-bottom: 0;
+            color: var(--text-muted);
+            font-size: 12px;
+            line-height: 1.55;
+        }
+
+        .drop-zone {
+            display: grid;
+            min-height: 238px;
+            place-items: center;
+            padding: 25px;
+            border: 1.5px dashed rgba(102, 92, 231, 0.38);
+            border-radius: 18px;
+            background:
+                linear-gradient(135deg, rgba(111, 99, 242, 0.045), rgba(58, 174, 237, 0.055)),
+                var(--surface-muted);
+            cursor: pointer;
+            text-align: center;
+            transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
+        }
+
+        .drop-zone:hover,
+        .drop-zone.is-dragging {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+            background:
+                linear-gradient(135deg, rgba(111, 99, 242, 0.1), rgba(58, 174, 237, 0.1)),
+                var(--surface-muted);
+        }
+
+        .drop-content {
+            flex-direction: column;
+        }
+
+        .upload-icon {
+            display: grid;
+            width: 54px;
+            height: 54px;
+            margin-bottom: 14px;
+            place-items: center;
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            background: var(--surface-solid);
+            box-shadow: var(--small-shadow);
+            color: var(--accent);
+        }
+
+        .drop-title {
+            margin-bottom: 5px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .drop-hint {
+            margin-bottom: 14px;
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .browse-button {
+            display: inline-flex;
+            min-height: 37px;
+            align-items: center;
+            justify-content: center;
+            padding: 0 15px;
+            border: 0;
+            border-radius: 11px;
+            background: var(--accent);
+            box-shadow: 0 7px 16px rgba(98, 88, 232, 0.2);
+            color: #fff;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+            transition: transform 180ms ease, background 180ms ease;
+        }
+
+        .browse-button:hover {
+            transform: translateY(-2px);
+            background: var(--accent-strong);
+        }
+
+        .file-types {
+            margin: 12px 0 0;
+            color: var(--text-muted);
+            font-size: 10px;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            clip-path: inset(50%);
+            border: 0;
+        }
+
+        .file-preview {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 13px;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            background: var(--surface-muted);
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        .preview-row,
+        .file-meta {
+            min-width: 0;
+        }
+
+        .preview-row {
+            gap: 11px;
+        }
+
+        .preview-image-wrap {
+            display: grid;
+            width: 51px;
+            height: 51px;
+            flex: 0 0 auto;
+            place-items: center;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            background: var(--surface-solid);
+        }
+
+        .preview-image {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .file-meta {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+        }
+
+        .file-name {
+            max-width: 235px;
+            overflow: hidden;
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 680;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .file-size {
+            color: var(--text-muted);
+            font-size: 10px;
+        }
+
+        .clear-image {
+            display: grid;
+            width: 34px;
+            height: 34px;
+            flex: 0 0 auto;
+            place-items: center;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--surface-solid);
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: color 160ms ease, border-color 160ms ease;
+        }
+
+        .clear-image:hover {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .panel-actions {
+            gap: 10px;
+            margin-top: 17px;
+        }
+
+        .recognize-button {
+            display: inline-flex;
+            min-height: 49px;
+            flex: 1;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 0 18px;
+            border: 0;
+            border-radius: 14px;
+            background: linear-gradient(100deg, #695ce9 0%, #4f8fea 100%);
+            box-shadow: 0 10px 23px rgba(91, 94, 224, 0.24);
+            color: #fff;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 730;
+            transition: transform 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
+        }
+
+        .recognize-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 28px rgba(91, 94, 224, 0.32);
+        }
+
+        .recognize-button:disabled,
+        .reset-button:disabled,
+        .clear-image:disabled {
+            cursor: not-allowed;
+            opacity: 0.52;
+        }
+
+        .button-spinner {
+            display: none;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.45);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 700ms linear infinite;
+        }
+
+        .recognize-button.is-loading .button-spinner {
+            display: inline-block;
+        }
+
+        .recognize-button.is-loading .button-arrow {
+            display: none;
+        }
+
+        .status-message {
+            min-height: 19px;
+            margin: 12px 1px 0;
+            color: var(--text-muted);
+            font-size: 11px;
+            line-height: 1.55;
+        }
+
+        .status-message.is-error {
+            color: var(--danger);
+        }
+
+        .status-message.is-success {
+            color: var(--success);
+        }
+
+        .result-panel {
+            display: flex;
+            min-height: 100%;
+            flex-direction: column;
+        }
+
+        .result-heading {
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .result-heading .panel-title {
+            margin-bottom: 0;
+        }
+
+        .result-state {
+            padding: 7px 9px;
+            border: 0;
+            background: var(--surface-muted);
+            color: var(--text-muted);
+            font-size: 9px;
+            letter-spacing: 0.06em;
+        }
+
+        .result-state.is-ready {
+            background: rgba(22, 137, 99, 0.1);
+            color: var(--success);
+        }
+
+        .result-empty,
+        .result-content {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .result-empty {
+            min-height: 285px;
+            padding: 25px;
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            background:
+                radial-gradient(circle at 50% 45%, var(--accent-soft), transparent 48%),
+                var(--surface-muted);
+        }
+
+        .empty-illustration {
+            display: grid;
+            width: 76px;
+            height: 76px;
+            margin-bottom: 17px;
+            place-items: center;
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            background: var(--surface-solid);
+            box-shadow: var(--small-shadow);
+            color: var(--accent);
+        }
+
+        .empty-title {
+            margin-bottom: 7px;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .empty-description {
+            max-width: 235px;
+            margin-bottom: 0;
+            color: var(--text-muted);
+            font-size: 11px;
+            line-height: 1.65;
+        }
+
+        .result-content {
+            min-height: 285px;
+            padding: 24px;
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            background:
+                radial-gradient(circle at 50% 15%, rgba(102, 90, 233, 0.1), transparent 48%),
+                var(--surface-muted);
+        }
+
+        .result-content.success {
+            animation: reveal 440ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        }
+
+        .digit-orbit {
+            display: grid;
+            width: 118px;
+            height: 118px;
+            margin-bottom: 19px;
+            place-items: center;
+            border: 1px solid rgba(101, 88, 233, 0.21);
+            border-radius: 50%;
+            background: var(--surface-solid);
+            box-shadow: 0 12px 35px rgba(92, 83, 207, 0.15), inset 0 0 0 8px var(--accent-soft);
+        }
+
+        .digit-value {
+            color: var(--accent);
+            font-size: 68px;
+            font-weight: 780;
+            letter-spacing: -0.08em;
+            line-height: 1;
+        }
+
+        .recognized-label {
+            margin-bottom: 19px;
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 650;
+            letter-spacing: 0.11em;
+            text-transform: uppercase;
+        }
+
+        .confidence-block {
+            width: min(100%, 300px);
+            text-align: left;
+        }
+
+        .confidence-label {
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 9px;
+            color: var(--text-muted);
+            font-size: 11px;
+        }
+
+        .confidence-value {
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 750;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            overflow: hidden;
+            border-radius: 999px;
+            background: var(--border);
+        }
+
+        .progress-fill {
+            width: 0;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #695ce9, #43b9e8);
+            transition: width 750ms cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .footer {
+            justify-content: space-between;
+            gap: 15px;
+            padding: 22px 4px 0;
+            color: var(--text-muted);
+            font-size: 11px;
+        }
+
+        .footer-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .footer-brand svg {
+            color: var(--accent);
+        }
+
+        .footer-note {
+            opacity: 0.8;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes reveal {
+            from {
+                opacity: 0;
+                transform: translateY(9px) scale(0.985);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @media (max-width: 760px) {
+            body {
+                padding: 20px 16px;
+            }
+
+            .topbar {
+                margin-bottom: 42px;
+            }
+
+            .hero {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 17px;
+                margin-bottom: 24px;
+            }
+
+            .workspace {
+                grid-template-columns: 1fr;
+                padding: 13px;
+                border-radius: 23px;
+            }
+
+            .panel {
+                padding: 21px;
+            }
+
+            .result-empty,
+            .result-content {
+                min-height: 270px;
+            }
+        }
+
+        @media (max-width: 440px) {
+            body {
+                padding: 16px 12px;
+            }
+
+            .topbar {
+                margin-bottom: 34px;
+            }
+
+            .brand {
+                gap: 8px;
+                font-size: 13px;
+            }
+
+            .brand-mark {
+                width: 35px;
+                height: 35px;
+                border-radius: 11px;
+            }
+
+            .reset-button {
+                width: 39px;
+                min-height: 39px;
+                padding: 0;
+                font-size: 0;
+            }
+
+            .icon-button {
+                width: 39px;
+                min-height: 39px;
+            }
+
+            h1 {
+                font-size: clamp(31px, 10vw, 42px);
+            }
+
+            .hero-subtitle {
+                font-size: 14px;
+            }
+
+            .workspace {
+                gap: 13px;
+                padding: 9px;
+            }
+
+            .panel {
+                padding: 17px;
+                border-radius: 17px;
+            }
+
+            .drop-zone {
+                min-height: 220px;
+                padding: 18px 12px;
+            }
+
+            .footer {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 7px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+                        <path d="M5 5.5h5.5V11H5zM13.5 5.5H19V11h-5.5zM5 13h5.5v5.5H5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                        <path d="M13.5 15.75h5.5M16.25 13v5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                    </svg>
+                </span>
+                <span>Neural Studio</span>
+            </div>
+            <div class="topbar-actions">
+                <button class="reset-button" id="resetBtn" type="button" aria-label="Reset everything">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M4 7h16M10 11v6M14 11v6M5.5 7l1 13h11l1-13M9 7V4h6v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Reset
+                </button>
+                <button class="icon-button" id="themeToggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+                    <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3.7" stroke="currentColor" stroke-width="1.7"/>
+                        <path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2.5 12h2m15 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <main>
+            <section class="hero" aria-labelledby="pageTitle">
+                <div class="hero-copy">
+                    <div class="ai-badge"><span class="badge-dot"></span> AI-powered recognition</div>
+                    <h1 id="pageTitle">Handwritten Digit <span class="gradient-text">Recognition</span></h1>
+                    <p class="hero-subtitle">Discover the power of AI to recognize handwritten digits.</p>
+                </div>
+                <div class="hero-chip">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M12 3.5 14.2 9l5.8 2-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2L12 3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                        <path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z" fill="currentColor"/>
+                    </svg>
+                    <span>Powered by deep learning</span>
+                </div>
+            </section>
+
+            <section class="workspace" aria-label="Digit recognition workspace">
+                <section class="panel upload-panel" aria-labelledby="uploadTitle">
+                    <div class="panel-heading">
+                        <div class="panel-heading-copy">
+                            <span class="panel-eyebrow">Step 01 · Upload</span>
+                            <h2 class="panel-title" id="uploadTitle">Add your digit image</h2>
+                            <p class="panel-description">Choose a clear image of one handwritten digit.</p>
+                        </div>
+                    </div>
+
+                    <div class="drop-zone" id="dropZone" role="button" tabindex="0" aria-describedby="fileTypes">
+                        <div class="drop-content">
+                            <span class="upload-icon" aria-hidden="true">
+                                <svg width="25" height="25" viewBox="0 0 24 24" fill="none">
+                                    <path d="M12 15V4m0 0L8 8m4-4 4 4M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </span>
+                            <p class="drop-title">Drop your image here</p>
+                            <p class="drop-hint">or browse files from your device</p>
+                            <button class="browse-button" id="browseBtn" type="button">Choose an image</button>
+                        </div>
+                    </div>
+                    <input class="sr-only" id="fileInput" type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" aria-label="Choose a PNG or JPEG image">
+                    <p class="file-types" id="fileTypes">Supported formats: PNG, JPG, JPEG</p>
+
+                    <div class="file-preview" id="filePreview" hidden>
+                        <div class="preview-row">
+                            <div class="preview-image-wrap">
+                                <img class="preview-image" id="previewImage" alt="Preview of the selected handwritten digit">
+                            </div>
+                            <div class="file-meta">
+                                <span class="file-name" id="fileName"></span>
+                                <span class="file-size" id="fileSize"></span>
+                            </div>
+                        </div>
+                        <button class="clear-image" id="clearImageBtn" type="button" aria-label="Remove selected image">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="panel-actions">
+                        <button class="recognize-button" id="predictBtn" type="button" disabled>
+                            <span class="button-spinner" aria-hidden="true"></span>
+                            <span id="predictLabel">Recognize Digit</span>
+                            <svg class="button-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <p class="status-message" id="message" role="status" aria-live="polite"></p>
+                </section>
+
+                <section class="panel result-panel" aria-labelledby="resultTitle">
+                    <div class="result-heading">
+                        <div>
+                            <span class="panel-eyebrow">Step 02 · Result</span>
+                            <h2 class="panel-title" id="resultTitle">Your prediction</h2>
+                        </div>
+                        <span class="result-state" id="resultState"><span class="status-dot"></span> Waiting</span>
+                    </div>
+
+                    <div class="result-empty" id="resultEmpty">
+                        <span class="empty-illustration" aria-hidden="true">
+                            <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
+                                <path d="M8 4.5h8A3.5 3.5 0 0 1 19.5 8v8a3.5 3.5 0 0 1-3.5 3.5H8A3.5 3.5 0 0 1 4.5 16V8A3.5 3.5 0 0 1 8 4.5Z" stroke="currentColor" stroke-width="1.5"/>
+                                <path d="M9 9h6m-6 3h6m-6 3h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            </svg>
+                        </span>
+                        <p class="empty-title">Ready when you are</p>
+                        <p class="empty-description">Upload a digit image, then let the model analyze it and show its best prediction.</p>
+                    </div>
+
+                    <div class="result-content" id="resultContent" hidden>
+                        <div class="digit-orbit">
+                            <span class="digit-value" id="digit">0</span>
+                        </div>
+                        <p class="recognized-label">Recognized digit</p>
+                        <div class="confidence-block">
+                            <div class="confidence-label">
+                                <span>Model confidence</span>
+                                <span class="confidence-value" id="confidence">0%</span>
+                            </div>
+                            <div class="progress-track" role="progressbar" id="confidenceProgress" aria-label="Prediction confidence" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                                <div class="progress-fill" id="confidenceBar"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <span class="footer-brand">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 3.5 14.2 9l5.8 2-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2L12 3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                </svg>
+                Powered by TensorFlow &amp; CNN
+            </span>
+            <span class="footer-note">A simple way to explore machine learning</span>
+        </footer>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById("fileInput");
+        const dropZone = document.getElementById("dropZone");
+        const browseBtn = document.getElementById("browseBtn");
+        const previewImage = document.getElementById("previewImage");
+        const filePreview = document.getElementById("filePreview");
+        const fileName = document.getElementById("fileName");
+        const fileSize = document.getElementById("fileSize");
+        const clearImageBtn = document.getElementById("clearImageBtn");
+        const predictBtn = document.getElementById("predictBtn");
+        const predictLabel = document.getElementById("predictLabel");
+        const resetBtn = document.getElementById("resetBtn");
+        const message = document.getElementById("message");
+        const resultEmpty = document.getElementById("resultEmpty");
+        const resultContent = document.getElementById("resultContent");
+        const resultState = document.getElementById("resultState");
+        const confidenceBar = document.getElementById("confidenceBar");
+        const confidenceProgress = document.getElementById("confidenceProgress");
+        const themeToggle = document.getElementById("themeToggle");
+        const themeIcon = document.getElementById("themeIcon");
+
+        let selectedFile = null;
+        let previewUrl = null;
+        let isPredicting = false;
+
+        function setMessage(text, kind) {
+            message.textContent = text;
+            message.classList.toggle("is-error", kind === "error");
+            message.classList.toggle("is-success", kind === "success");
+        }
+
+        function isSupportedImage(file) {
+            const supportedTypes = ["image/png", "image/jpeg"];
+            const supportedExtension = /\.(png|jpe?g)$/i.test(file.name);
+            return supportedTypes.includes(file.type) || supportedExtension;
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return `${bytes} bytes`;
+            if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+            return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+        }
+
+        function clearResult() {
+            resultContent.hidden = true;
+            resultContent.classList.remove("success");
+            resultEmpty.hidden = false;
+            resultState.innerHTML = '<span class="status-dot"></span> Waiting';
+            resultState.classList.remove("is-ready");
+            confidenceBar.style.width = "0%";
+            confidenceProgress.setAttribute("aria-valuenow", "0");
+        }
+
+        function clearSelectedImage() {
+            selectedFile = null;
+            fileInput.value = "";
+            filePreview.hidden = true;
+            previewImage.removeAttribute("src");
+            fileName.textContent = "";
+            fileSize.textContent = "";
+            predictBtn.disabled = true;
+            if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+                previewUrl = null;
+            }
+        }
+
+        function selectImage(file) {
+            if (isPredicting || !file) return;
+
+            if (!isSupportedImage(file)) {
+                clearSelectedImage();
+                clearResult();
+                setMessage("Please choose a PNG, JPG, or JPEG image.", "error");
+                return;
+            }
+
+            if (previewUrl) URL.revokeObjectURL(previewUrl);
+            selectedFile = file;
+            previewUrl = URL.createObjectURL(file);
+            previewImage.src = previewUrl;
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(file.size);
+            filePreview.hidden = false;
+            predictBtn.disabled = false;
+            clearResult();
+            setMessage("", "");
+        }
+
+        function resetInterface() {
+            if (isPredicting) return;
+            clearSelectedImage();
+            clearResult();
+            setMessage("", "");
+        }
+
+        fileInput.addEventListener("change", function () {
+            selectImage(this.files[0]);
+        });
+
+        browseBtn.addEventListener("click", function (event) {
+            event.stopPropagation();
+            fileInput.click();
+        });
+
+        dropZone.addEventListener("click", function (event) {
+            if (event.target.closest("#browseBtn")) return;
+            fileInput.click();
+        });
+
+        dropZone.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                fileInput.click();
+            }
+        });
+
+        ["dragenter", "dragover"].forEach(function (eventName) {
+            dropZone.addEventListener(eventName, function (event) {
+                event.preventDefault();
+                if (!isPredicting) dropZone.classList.add("is-dragging");
+            });
+        });
+
+        ["dragleave", "drop"].forEach(function (eventName) {
+            dropZone.addEventListener(eventName, function (event) {
+                event.preventDefault();
+                dropZone.classList.remove("is-dragging");
+            });
+        });
+
+        dropZone.addEventListener("drop", function (event) {
+            if (isPredicting) return;
+            const file = event.dataTransfer.files[0];
+            if (file) selectImage(file);
+        });
+
+        clearImageBtn.addEventListener("click", function () {
+            if (isPredicting) return;
+            clearSelectedImage();
+            clearResult();
+            setMessage("", "");
+        });
+
+        resetBtn.addEventListener("click", resetInterface);
+
+        async function predictDigit() {
+            if (!selectedFile || isPredicting) {
+                if (!selectedFile) setMessage("Please upload an image first.", "error");
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("file", selectedFile);
+
+            isPredicting = true;
+            predictBtn.disabled = true;
+            predictBtn.classList.add("is-loading");
+            predictLabel.textContent = "Analyzing image...";
+            resetBtn.disabled = true;
+            clearImageBtn.disabled = true;
+            setMessage("AI is analyzing your image. This may take a moment.", "");
+            clearResult();
+
+            try {
+                const response = await fetch("/predict", {
+                    method: "POST",
+                    body: formData
+                });
+
+                let data;
+                try {
+                    data = await response.json();
+                } catch {
+                    throw new Error("The server returned an unexpected response. Please try again.");
+                }
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Prediction failed. Please try again.");
+                }
+
+                const digitValue = Number(data.digit);
+                const confidenceValue = Number(data.confidence);
+                if (!Number.isInteger(digitValue) || digitValue < 0 || digitValue > 9 || !Number.isFinite(confidenceValue)) {
+                    throw new Error(data.error || "The prediction response is incomplete.");
+                }
+
+                const confidence = Math.max(0, Math.min(100, confidenceValue));
+                document.getElementById("digit").textContent = String(digitValue);
+                document.getElementById("confidence").textContent = `${confidence.toFixed(2)}%`;
+                confidenceProgress.setAttribute("aria-valuenow", String(confidence));
+                resultEmpty.hidden = true;
+                resultContent.hidden = false;
+                resultContent.classList.remove("success");
+                requestAnimationFrame(function () {
+                    resultContent.classList.add("success");
+                    confidenceBar.style.width = `${confidence}%`;
+                });
+                resultState.innerHTML = '<span class="status-dot"></span> Complete';
+                resultState.classList.add("is-ready");
+                setMessage("Digit recognized successfully.", "success");
+            } catch (error) {
+                clearResult();
+                setMessage(error.message || "Something went wrong. Please try again.", "error");
+            } finally {
+                isPredicting = false;
+                predictBtn.disabled = !selectedFile;
+                predictBtn.classList.remove("is-loading");
+                predictLabel.textContent = "Recognize Digit";
+                resetBtn.disabled = false;
+                clearImageBtn.disabled = false;
+            }
+        }
+
+        predictBtn.addEventListener("click", predictDigit);
+
+        themeToggle.addEventListener("click", function () {
+            const isDark = document.documentElement.dataset.theme !== "dark";
+            document.documentElement.dataset.theme = isDark ? "dark" : "light";
+            themeToggle.setAttribute("aria-pressed", String(isDark));
+            themeToggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+            themeIcon.innerHTML = isDark
+                ? '<path d="M20.2 15.4A8.3 8.3 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'
+                : '<circle cx="12" cy="12" r="3.7" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2.5 12h2m15 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>';
+        });
+    </script>
+</body>
+</html>
