@@ -1,55 +1,100 @@
-# Handwritten Digit Recognition - Streamlit Frontend
+# Handwritten Digit Recognition Using CNN
 
-## 1. Required files
+A Deep Learning project that recognizes handwritten digits (0–9) using a Convolutional Neural Network (CNN) trained on the MNIST dataset.
 
-Keep these files in one folder:
+## Features
 
-- app.py
-- requirements.txt
-- handwritten_digit_cnn.keras  <-- your trained model file
+- Handwritten digit recognition (0–9).
+- CNN-based deep learning model.
+- Image upload and prediction.
+- Prediction confidence score.
+- User-friendly frontend.
+- Image preprocessing for better recognition.
 
-The trained `.keras` model is not included because it belongs to your local training project.
-Copy it from your existing `Handwritten_Digit_Recognition` project folder.
+## Technologies Used
 
-## 2. Open PowerShell in this folder
+- Python
+- TensorFlow / Keras
+- NumPy
+- Matplotlib
+- Flask / Streamlit (depending on the frontend version)
+- HTML, CSS, JavaScript (if using the web frontend)
+- Jupyter Notebook
 
-Activate your existing virtual environment if you want to reuse it:
+## Project Structure
+
+```text
+Handwritten-Digit-Recognition/
+│
+├── app.py
+├── requirements.txt
+├── handwritten_digit_cnn.keras
+├── model-training.ipynb
+├── templates/
+├── static/
+└── README.md
+```
+
+## Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/Abdulwahab063/Handwritten-Digit-Recognition.git
+cd Handwritten-Digit-Recognition
+```
+
+Create and activate a virtual environment:
+
+```bash
+python -m venv .venv
+```
+
+Windows PowerShell:
 
 ```powershell
-cd "C:\Users\Abdul Hannan\Desktop\Handwritten_Digit_Recognition"
 .\.venv\Scripts\Activate.ps1
 ```
 
-Copy `app.py` and `requirements.txt` into that folder, and make sure
-`handwritten_digit_cnn.keras` is also there.
+Install dependencies:
 
-## 3. Install Streamlit
-
-```powershell
-python -m pip install -r requirements.txt
+```bash
+pip install -r requirements.txt
 ```
 
-## 4. Start the frontend
+## Run the Project
 
-```powershell
-python -m streamlit run app.py
+Run the frontend using the command appropriate to your application:
+
+For Flask:
+
+```bash
+python app.py
 ```
 
-Browser URL:
+For Streamlit:
 
-http://localhost:8501
+```bash
+streamlit run app.py
+```
 
-If the browser does not open automatically, copy the URL into Chrome.
+## How It Works
 
-## 5. Use the app
+1. User uploads a handwritten digit image.
+2. The image is converted into grayscale.
+3. The image is resized to 28×28 pixels.
+4. The CNN model processes the image.
+5. The model predicts the digit from 0 to 9.
+6. The application displays the prediction and confidence score.
 
-1. Upload a clear JPG or PNG image containing one handwritten digit.
-2. Click **Predict Digit**.
-3. Review the predicted digit, confidence, and probabilities.
+## Dataset
 
-## Important
+MNIST handwritten digit dataset containing 70,000 grayscale images of handwritten digits.
 
-- This app expects the CNN model trained for 28x28 grayscale MNIST images.
-- The preprocessing attempts to support dark writing on a light background and light writing on a dark background.
-- Confidence is the model's probability score, not a guarantee of correctness.
-- For best results, upload one large, centered digit with a plain background.
+## Author
+
+Abdul Wahab
+
+## Repository
+
+https://github.com/Abdulwahab063/Handwritten-Digit-Recognition
